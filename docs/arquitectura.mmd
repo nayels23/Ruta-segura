@@ -1,0 +1,16 @@
+flowchart TD
+    Rama["Cambios en una rama"] --> PR["Pull Request y autorrevisión"]
+    PR --> Pruebas["GitHub Actions: pruebas.sh"]
+    Pruebas -->|"CI verde y merge"| Main["main"]
+    Main -->|"Push a main"| Publicar["GitHub Actions: pruebas y despliegue"]
+    Publicar -->|"Publicación automática de index.html"| Pages["GitHub Pages: HTTPS"]
+    Main -->|"Crear después del merge"| Tags["Tags v1.0 y v2.0"]
+    Tags -->|"Descarga de v1.0 mediante User data"| Blue["EC2 Blue: httpd y v1.0"]
+    Tags -->|"Descarga de v2.0 mediante User data"| Green["EC2 Green: httpd y v2.0"]
+    Navegador["Navegador"] -->|"HTTPS"| Pages
+    Navegador -->|"HTTP"| EIP["Elastic IP: una asociación activa"]
+    EIP -->|"Producción al terminar el cambio"| Green
+    EIP -. "Rollback: reasociar a Blue" .-> Blue
+    Blue -->|"Métrica StatusCheckFailed"| CW["CloudWatch: alarma de Blue"]
+    CW -->|"Estado ALARM"| SNS["SNS: notificación"]
+    SNS --> Correo["Correo con suscripción confirmada"]

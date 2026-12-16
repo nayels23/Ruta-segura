@@ -1,0 +1,17 @@
+# Credenciales y archivos privados: no deben llegar al repositorio.
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+credentials.*
+*.pem
+*.key
+notas-privadas.txt
+
+# Salida generada para GitHub Pages.
+_site/
+
+# Archivos locales del sistema operativo.
+.DS_Store
+Thumbs.db
