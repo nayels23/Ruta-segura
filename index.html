@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ruta Segura: demostración académica de un sitio de consulta de paradas, rutas y horarios ficticios del campus.">
+  <meta name="theme-color" content="#123b43">
+  <title>Ruta Segura | Horarios del campus</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f8f3;
+      --white: #ffffff;
+      --ink: #173840;
+      --muted: #526870;
+      --teal: #0a6b60;
+      --mint: #e5f3e9;
+      --line: #d9e3df;
+      --navy: #123b43;
+      --amber: #f6c877;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    button, input { font: inherit; }
+    a { color: var(--teal); text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid #d27b16;
+      outline-offset: 4px;
+    }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -80px;
+      z-index: 10;
+      background: var(--white);
+      padding: 12px 20px;
+      border: 2px solid var(--teal);
+      border-radius: 8px;
+    }
+    .skip-link:focus { top: 12px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-block: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      background: var(--teal);
+      color: var(--white);
+    }
+    .nav { display: flex; align-items: center; gap: 24px; }
+    .nav a { font-size: 14px; font-weight: 650; text-decoration: none; }
+    .nav a:hover { text-decoration: underline; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+      align-items: center;
+      gap: 56px;
+      padding-block: 52px 42px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; background: var(--teal); border-radius: 50%; }
+    h1 { margin: 0; max-width: 640px; font-size: clamp(34px, 4.6vw, 52px); line-height: 1.12; font-weight: 750; letter-spacing: -2px; }
+    h1 span { color: var(--teal); }
+    .lead { max-width: 540px; margin: 20px 0 22px; color: var(--muted); font-size: 17px; }
+    .quick-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .quick-facts li { padding: 5px 12px; border: 1px solid var(--line); border-radius: 100px; font-size: 12px; font-weight: 650; background: #ffffff80; }
+    .night-card {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+      border-radius: var(--radius);
+      background: var(--navy);
+      color: var(--white);
+    }
+    .night-card::after { content: ""; position: absolute; width: 140px; height: 140px; border: 28px solid #ffffff07; border-radius: 50%; right: -74px; top: -58px; pointer-events: none; }
+    .night-label { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; color: #e1ece7; font-size: 13px; font-weight: 550; }
+    .night-card time { display: block; font-size: 49px; font-weight: 700; line-height: 1.15; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+    .night-stop { margin: 12px 0 0; font-size: 15px; font-weight: 650; }
+    .night-note { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid #ffffff29; color: #c5dbd6; font-size: 12px; }
+    .demo-notice { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 32px; padding: 14px 18px; border: 1px solid #cbded3; border-radius: 12px; background: var(--mint); font-size: 13px; color: #2c544c; }
+    .demo-notice svg { flex: none; margin-top: 3px; }
+    .demo-notice p { margin: 0; }
+    .schedule { overflow: hidden; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px #17384005; }
+    .schedule-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 28px 30px 22px; }
+    h2 { margin: 0; font-size: 23px; line-height: 1.3; letter-spacing: -0.6px; }
+    .section-note { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .version { flex: none; padding: 4px 10px; border-radius: 7px; background: #f1f5f3; font-size: 12px; font-weight: 650; color: #49645d; }
+    .search-area { padding: 0 30px 20px; }
+    .search-area label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 650; }
+    .search-controls { display: flex; gap: 10px; }
+    .search-box { position: relative; flex: 1; min-width: 0; }
+    .search-box svg { position: absolute; top: 15px; left: 14px; color: #698078; pointer-events: none; }
+    input[type="search"] { width: 100%; height: 49px; border: 1px solid #b8cbc4; border-radius: 10px; padding: 10px 14px 10px 43px; color: var(--ink); background: #fcfdfb; font-size: 15px; appearance: none; }
+    input[type="search"]::placeholder { color: #647970; }
+    .clear-button { flex: none; min-height: 49px; padding: 8px 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--teal); cursor: pointer; font-size: 14px; font-weight: 650; }
+    .clear-button:hover { background: var(--mint); }
+    .result-count { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .table-wrap { width: 100%; }
+    table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
+    caption { text-align: left; padding: 0 30px 14px; color: var(--muted); font-size: 12px; }
+    col.stop-col { width: 36%; }
+    col.route-col { width: 23%; }
+    col.time-col { width: 41%; }
+    thead { background: #f2f6f2; }
+    th, td { padding: 19px 30px; vertical-align: middle; border-top: 1px solid #e4ebe6; }
+    thead th { padding-block: 12px; color: #4b625a; font-size: 11px; font-weight: 750; letter-spacing: 0.8px; text-transform: uppercase; }
+    tbody th { font-size: 15px; font-weight: 650; }
+    tbody tr:hover { background: #fafcf8; }
+    .stop-name { display: block; }
+    .stop-code { display: block; margin-top: 3px; font-size: 11px; color: #667c73; font-weight: 500; }
+    .route-badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 750; line-height: 1.5; }
+    .route-one { color: #14624c; background: #e5f2e8; }
+    .route-two { color: #315b8d; background: #eaf0f8; }
+    .route-three { color: #785427; background: #faf0df; }
+    .route-name { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .times { display: flex; flex-wrap: wrap; gap: 7px; }
+    .times time { display: inline-block; padding: 4px 9px; border: 1px solid #e1e8e3; border-radius: 6px; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; color: #314f44; background: #ffffff; white-space: nowrap; }
+    .no-results { margin: 0; padding: 28px 30px; text-align: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .table-footnote { margin: 0; padding: 14px 30px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); background: #fcfdfa; }
+    .about { display: grid; grid-template-columns: 1fr 1.5fr; gap: 36px; padding-block: 38px 40px; }
+    .about h2 { font-size: 18px; }
+    .about p { margin: 0; color: var(--muted); font-size: 13px; }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 22px 30px; color: var(--muted); font-size: 12px; }
+    footer p { margin: 0; }
+    footer a { font-weight: 650; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 800px) {
+      .hero { gap: 26px; grid-template-columns: 1.5fr 1fr; padding-block: 38px 32px; }
+      h1 { font-size: 38px; letter-spacing: -1.5px; }
+      .lead { font-size: 15px; }
+      .night-card { padding: 23px; }
+      th, td { padding-inline: 22px; }
+      .times { gap: 5px; }
+      .times time { padding-inline: 6px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 32px); }
+      .topbar { padding-block: 18px; gap: 12px; }
+      .brand { font-size: 18px; gap: 8px; }
+      .brand-icon { width: 34px; height: 34px; border-radius: 10px; }
+      .nav { gap: 12px; }
+      .nav a { font-size: 12px; }
+      .nav .about-link { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 25px; padding-block: 32px 24px; }
+      h1 { max-width: 420px; font-size: clamp(33px, 9.2vw, 44px); letter-spacing: -1.3px; }
+      .lead { max-width: 440px; margin: 16px 0 18px; }
+      .eyebrow { font-size: 10px; letter-spacing: 1px; margin-bottom: 12px; }
+      .night-card { padding: 21px 23px; }
+      .night-card time { font-size: 40px; }
+      .night-label { margin-bottom: 8px; }
+      .night-stop { margin-top: 8px; font-size: 14px; }
+      .night-note { margin-top: 12px; padding-top: 12px; }
+      .demo-notice { margin-bottom: 24px; padding: 13px 14px; font-size: 12px; gap: 9px; }
+      .schedule { border-radius: 16px; }
+      .schedule-head { padding: 23px 17px 18px; gap: 12px; }
+      h2 { font-size: 21px; }
+      .section-note { font-size: 12px; }
+      .version { margin-top: 2px; font-size: 11px; padding: 3px 7px; }
+      .search-area { padding: 0 17px 18px; }
+      .clear-button { padding-inline: 11px; font-size: 12px; }
+      input[type="search"] { font-size: 14px; padding-right: 8px; }
+      caption { padding: 0 17px 12px; font-size: 11px; }
+      col.stop-col { width: 35%; }
+      col.route-col { width: 23%; }
+      col.time-col { width: 42%; }
+      th, td { padding: 16px 10px; }
+      th:first-child { padding-left: 17px; }
+      td:last-child, th:last-child { padding-right: 17px; }
+      thead th { font-size: 9px; letter-spacing: 0.4px; }
+      tbody th { font-size: 13px; line-height: 1.4; }
+      .stop-code { font-size: 10px; }
+      .route-badge { padding: 3px 6px; font-size: 11px; }
+      .route-name { font-size: 10px; line-height: 1.4; }
+      .times { gap: 4px; }
+      .times time { padding: 3px 4px; font-size: 11px; }
+      .table-footnote { padding: 13px 17px; font-size: 11px; }
+      .no-results { padding: 23px 17px; }
+      .about { grid-template-columns: 1fr; gap: 10px; padding-block: 28px; }
+      footer { font-size: 11px; padding-block: 18px 25px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#horarios">Saltar a los horarios</a>
+  <header class="wrap topbar" id="inicio">
+    <a class="brand" href="#inicio" aria-label="Ruta Segura, inicio">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 11h14M8 19v2m8-2v2M9 7h6"/><path d="M8.5 15h.01m6.99 0h.01" stroke-width="2.8"/></svg>
+      </span>
+      Ruta Segura
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="#horarios">Ver horarios <span aria-hidden="true">↗</span></a>
+      <a class="about-link" href="#proyecto">El proyecto</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Campus de demostración</p>
+        <h1 id="hero-title">Tu próxima parada,<br><span>más clara.</span></h1>
+        <p class="lead">Consulta las rutas y los horarios del campus en un solo lugar. Encuentra tu parada y organiza tu salida.</p>
+        <ul class="quick-facts" aria-label="Resumen de horarios">
+          <li>6 paradas</li><li>3 rutas</li><li>Lunes a viernes</li>
+        </ul>
+      </div>
+      <aside class="night-card" aria-labelledby="night-heading">
+        <h2 class="night-label" id="night-heading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f6c877" stroke-width="1.8" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6a8.5 8.5 0 1 0 11.6 11.6Z"/></svg>
+          Última salida de la noche
+        </h2>
+        <time id="last-departure" datetime="20:30">20:30</time>
+        <p class="night-stop"><span id="last-stop">Acceso Norte</span> · <span id="last-route">R-03</span></p>
+        <p class="night-note">Es la última salida de toda la tabla. Cada parada tiene sus propios horarios.</p>
+      </aside>
+    </section>
+    <aside class="demo-notice" aria-label="Aviso sobre los datos">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8v.1" stroke-linecap="round"/></svg>
+      <p><strong>Datos ficticios.</strong> Este es un proyecto académico de CloudLab. Las paradas, rutas y horas son de demostración; no corresponden a un servicio real de transporte.</p>
+    </aside>
+    <section class="schedule" id="horarios" aria-labelledby="schedule-heading" tabindex="-1">
+      <div class="schedule-head">
+        <div><h2 id="schedule-heading">Paradas y horarios</h2><p class="section-note">Busca una parada y consulta las salidas disponibles.</p></div>
+        <span class="version" id="version" aria-label="Versión del sitio">v1.0</span>
+      </div>
+      <div class="search-area" id="search-area" hidden>
+        <label for="busqueda">Buscar por parada o ruta</label>
+        <div class="search-controls">
+          <div class="search-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            <input type="search" id="busqueda" name="busqueda" placeholder="Ej. Biblioteca o R-02" aria-controls="tabla-paradas" aria-describedby="resultado" autocomplete="off">
+          </div>
+          <button type="button" class="clear-button" id="limpiar">Limpiar</button>
+        </div>
+        <p class="result-count" id="resultado" role="status" aria-live="polite" aria-atomic="true">Mostrando 6 de 6 paradas.</p>
+      </div>
+      <div class="table-wrap">
+        <table id="tabla-paradas">
+          <caption>Horarios ficticios de lunes a viernes, en formato de 24 horas.</caption>
+          <colgroup><col class="stop-col"><col class="route-col"><col class="time-col"></colgroup>
+          <thead><tr><th scope="col">Parada</th><th scope="col">Ruta</th><th scope="col">Salidas</th></tr></thead>
+          <tbody>
+            <tr class="parada" data-nombre="Biblioteca Central" data-ruta="R-01 Circuito Verde">
+              <th scope="row"><span class="stop-name">Biblioteca Central</span><span class="stop-code">Parada 01</span></th>
+              <td><span class="route-badge route-one">R-01</span><span class="route-name">Circuito Verde</span></td>
+              <td><div class="times"><time datetime="06:30">06:30</time><time datetime="12:15">12:15</time><time datetime="18:30">18:30</time></div></td>
+            </tr>
+            <tr class="parada" data-nombre="Plaza Estudiantil" data-ruta="R-01 Circuito Verde">
+              <th scope="row"><span class="stop-name">Plaza Estudiantil</span><span class="stop-code">Parada 02</span></th>
+              <td><span class="route-badge route-one">R-01</span><span class="route-name">Circuito Verde</span></td>
+              <td><div class="times"><time datetime="06:40">06:40</time><time datetime="12:30">12:30</time><time datetime="19:00">19:00</time></div></td>
+            </tr>
+            <tr class="parada" data-nombre="Pabellón de Ciencias" data-ruta="R-02 Circuito Azul">
+              <th scope="row"><span class="stop-name">Pabellón de Ciencias</span><span class="stop-code">Parada 03</span></th>
+              <td><span class="route-badge route-two">R-02</span><span class="route-name">Circuito Azul</span></td>
+              <td><div class="times"><time datetime="07:00">07:00</time><time datetime="13:00">13:00</time><time datetime="19:15">19:15</time></div></td>
+            </tr>
+            <tr class="parada" data-nombre="Centro Cultural" data-ruta="R-02 Circuito Azul">
+              <th scope="row"><span class="stop-name">Centro Cultural</span><span class="stop-code">Parada 04</span></th>
+              <td><span class="route-badge route-two">R-02</span><span class="route-name">Circuito Azul</span></td>
+              <td><div class="times"><time datetime="07:15">07:15</time><time datetime="13:15">13:15</time><time datetime="19:30">19:30</time></div></td>
+            </tr>
+            <tr class="parada" data-nombre="Edificio de Aulas" data-ruta="R-03 Circuito Ámbar">
+              <th scope="row"><span class="stop-name">Edificio de Aulas</span><span class="stop-code">Parada 05</span></th>
+              <td><span class="route-badge route-three">R-03</span><span class="route-name">Circuito Ámbar</span></td>
+              <td><div class="times"><time datetime="07:30">07:30</time><time datetime="13:30">13:30</time><time datetime="20:00">20:00</time></div></td>
+            </tr>
+            <tr class="parada" data-nombre="Acceso Norte" data-ruta="R-03 Circuito Ámbar">
+              <th scope="row"><span class="stop-name">Acceso Norte</span><span class="stop-code">Parada 06</span></th>
+              <td><span class="route-badge route-three">R-03</span><span class="route-name">Circuito Ámbar</span></td>
+              <td><div class="times"><time datetime="08:00">08:00</time><time datetime="14:00">14:00</time><time datetime="20:30">20:30</time></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="no-results" id="sin-resultados" hidden>No encontramos esa parada o ruta. Prueba con otro nombre o selecciona «Limpiar».</p>
+      <p class="table-footnote">Todas las horas de esta tabla son ejemplos. Este sitio no informa llegadas en tiempo real.</p>
+    </section>
+    <section class="about" id="proyecto" aria-labelledby="about-heading">
+      <h2 id="about-heading">Un proyecto para aprender.</h2>
+      <p>Ruta Segura es una demostración académica creada por Nayeli G. para CloudLab Girls. Su objetivo es reunir información de transporte en una página sencilla. El nombre del proyecto no certifica la seguridad de ninguna parada.</p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p>Ruta Segura · CloudLab Girls · Datos de demostración</p>
+    <a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
+  </footer>
+  <script>
+    (() => {
+      'use strict';
+      const rows = Array.from(document.querySelectorAll('tr.parada'));
+      const search = document.getElementById('busqueda');
+      const count = document.getElementById('resultado');
+      const empty = document.getElementById('sin-resultados');
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
+
+      function filterRows() {
+        const term = normalize(search.value);
+        let visible = 0;
+        for (const row of rows) {
+          const matches = normalize(`${row.dataset.nombre} ${row.dataset.ruta}`).includes(term);
+          row.hidden = !matches;
+          if (matches) visible += 1;
+        }
+        count.textContent = `Mostrando ${visible} de ${rows.length} paradas.`;
+        empty.hidden = visible !== 0;
+      }
+
+      search.addEventListener('input', filterRows);
+      document.getElementById('limpiar').addEventListener('click', () => {
+        search.value = '';
+        filterRows();
+        search.focus();
+      });
+      document.getElementById('search-area').hidden = false;
+
+      // El aviso usa todos los horarios, independientemente del filtro activo.
+      let lastTime = '';
+      let lastRow = null;
+      for (const row of rows) {
+        for (const time of row.querySelectorAll('time')) {
+          if (time.dateTime > lastTime) {
+            lastTime = time.dateTime;
+            lastRow = row;
+          }
+        }
+      }
+      if (lastRow) {
+        const lastDeparture = document.getElementById('last-departure');
+        lastDeparture.textContent = lastTime;
+        lastDeparture.dateTime = lastTime;
+        document.getElementById('last-stop').textContent = lastRow.dataset.nombre;
+        document.getElementById('last-route').textContent = lastRow.querySelector('.route-badge').textContent;
+      }
+      filterRows();
+    })();
+  </script>
+</body>
+</html>
